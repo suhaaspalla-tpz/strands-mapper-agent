@@ -1,0 +1,287 @@
+{
+  "info": {
+    "name": "Strands Mapper Agent",
+    "_postman_id": "strands-mapper-agent-collection",
+    "description": "All API endpoints for the Strands Mapper Agent Flask service running on localhost:8113.\n\nAgents:\n- QA Mapping Agent (gpt-4o): Matches student OCR text to reference questions via embedding + LLM\n- VLM Analyzer Agent: Fetches VLM page data, enriches QA mapping with diagrams/equations/tables\n- Normalizer Agent (gpt-4o-mini): Orchestrates pipeline, fixes OCR artifacts\n\nStart the server:\n  cd strands-mapper-agent\n  source .venv/bin/activate\n  python3 app.py",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:8113",
+      "type": "string",
+      "description": "Base URL of the Strands Mapper Agent Flask server"
+    },
+    {
+      "key": "sid",
+      "value": "your-session-uuid-here",
+      "type": "string",
+      "description": "Session ID (UUID) for the student answer sheet session"
+    },
+    {
+      "key": "question_paper_uuid",
+      "value": "your-question-paper-uuid-here",
+      "type": "string",
+      "description": "UUID of the question paper"
+    },
+    {
+      "key": "subid",
+      "value": "your-subject-uuid-here",
+      "type": "string",
+      "description": "Subject ID (UUID)"
+    },
+    {
+      "key": "roll_no",
+      "value": "student-roll-number",
+      "type": "string",
+      "description": "Student roll number"
+    }
+  ],
+  "item": [
+    {
+      "name": "Health Check",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/mapper/health",
+          "host": ["{{base_url}}"],
+          "path": ["mapper", "health"]
+        },
+        "description": "Health check endpoint. Use this first to confirm the server is running.\n\nExpected response:\n{\n  \"status\": \"healthy\",\n  \"service\": \"strands-mapper-agent\",\n  \"agents\": { ... }\n}"
+      },
+      "response": [
+        {
+          "name": "Healthy Response",
+          "status": "OK",
+          "code": 200,
+          "header": [{ "key": "Content-Type", "value": "application/json" }],
+          "body": "{\n  \"status\": \"healthy\",\n  \"service\": \"strands-mapper-agent\",\n  \"agents\": {\n    \"qa_mapping\": \"gpt-4o\",\n    \"normalizer\": \"gpt-4o-mini\",\n    \"embedding\": \"text-embedding-ada-002\",\n    \"question_analyzer\": \"active\"\n  }\n}"
+        }
+      ]
+    },
+    {
+      "name": "Full Pipeline — Normalize",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"sid\": \"{{sid}}\",\n  \"question_paper_uuid\": \"{{question_paper_uuid}}\",\n  \"subid\": \"{{subid}}\",\n  \"roll_no\": \"{{roll_no}}\",\n  \"auto_update\": false,\n  \"top_k\": 3\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}/mapper/normalize",
+          "host": ["{{base_url}}"],
+          "path": ["mapper", "normalize"]
+        },
+        "description": "Full pipeline: QA Mapping → VLM Analysis → Normalize.\n\nRuns all three agents in sequence:\n1. QA Mapping Agent — embeds OCR chunks, matches to reference questions\n2. VLM Analyzer Agent — enriches with diagram/equation/table data\n3. Normalizer Agent — fixes OCR artifacts without adding content\n\nFields:\n- sid (required): Session UUID\n- question_paper_uuid (required): Question paper UUID\n- subid (required): Subject UUID\n- roll_no (required): Student roll number\n- auto_update (optional, default false): If true, writes result back to Django API\n- top_k (optional, default 3): Number of top candidates for QA matching\n\nWARNING: Set auto_update=true only when you want to persist results."
+      },
+      "response": [
+        {
+          "name": "Success Response",
+          "status": "OK",
+          "code": 200,
+          "header": [{ "key": "Content-Type", "value": "application/json" }],
+          "body": "{\n  \"success\": true,\n  \"sid\": \"your-session-uuid\",\n  \"roll_no\": \"student-roll\",\n  \"normalized_answers\": [...],\n  \"qa_mapping\": {...}\n}"
+        },
+        {
+          "name": "Missing Fields Error",
+          "status": "Bad Request",
+          "code": 400,
+          "header": [{ "key": "Content-Type", "value": "application/json" }],
+          "body": "{\n  \"success\": false,\n  \"error\": \"Missing required fields: sid, question_paper_uuid\"\n}"
+        }
+      ]
+    },
+    {
+      "name": "Normalize Only (No Re-Mapping)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"sid\": \"{{sid}}\",\n  \"question_paper_uuid\": \"{{question_paper_uuid}}\",\n  \"subid\": \"{{subid}}\",\n  \"roll_no\": \"{{roll_no}}\",\n  \"auto_update\": false\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}/mapper/normalize-only",
+          "host": ["{{base_url}}"],
+          "path": ["mapper", "normalize-only"]
+        },
+        "description": "Normalize-only pipeline: Fetches existing QA mapping and normalizes it. Skips QA re-mapping.\n\nUse this when:\n- QA mapping already exists and you only need normalization\n- You want faster processing without re-running the embedding step\n\nFields:\n- sid (required): Session UUID\n- question_paper_uuid (required): Question paper UUID\n- subid (required): Subject UUID\n- roll_no (required): Student roll number\n- auto_update (optional, default false): If true, writes result back to Django API"
+      },
+      "response": [
+        {
+          "name": "Success Response",
+          "status": "OK",
+          "code": 200,
+          "header": [{ "key": "Content-Type", "value": "application/json" }],
+          "body": "{\n  \"success\": true,\n  \"sid\": \"your-session-uuid\",\n  \"roll_no\": \"student-roll\",\n  \"normalized_answers\": [...]\n}"
+        }
+      ]
+    },
+    {
+      "name": "QA Mapping Only",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"sid\": \"{{sid}}\",\n  \"question_paper_uuid\": \"{{question_paper_uuid}}\",\n  \"subid\": \"{{subid}}\",\n  \"roll_no\": \"{{roll_no}}\",\n  \"top_k\": 3\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}/mapper/qa-mapping",
+          "host": ["{{base_url}}"],
+          "path": ["mapper", "qa-mapping"]
+        },
+        "description": "Run only the QA Mapping Agent.\n\nWhat it does:\n- Fetches reference questions from the question paper\n- Fetches OCR text chunks from the student answer sheet\n- Embeds both using text-embedding-ada-002\n- Matches OCR chunks to reference questions via cosine similarity\n- Uses GPT-4o to extract clean structured answers\n\nFields:\n- sid (required): Session UUID\n- question_paper_uuid (required): Question paper UUID\n- subid (required): Subject UUID\n- roll_no (required): Student roll number\n- top_k (optional, default 3): Number of top candidates returned per question"
+      },
+      "response": [
+        {
+          "name": "Success Response",
+          "status": "OK",
+          "code": 200,
+          "header": [{ "key": "Content-Type", "value": "application/json" }],
+          "body": "{\n  \"success\": true,\n  \"sid\": \"your-session-uuid\",\n  \"roll_no\": \"student-roll\",\n  \"qa_mapping\": {\n    \"1\": { \"question\": \"...\", \"answer\": \"...\", \"confidence\": 0.92 },\n    \"2\": { \"question\": \"...\", \"answer\": \"...\", \"confidence\": 0.85 }\n  }\n}"
+        }
+      ]
+    },
+    {
+      "name": "VLM Analyzer Only",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"sid\": \"{{sid}}\",\n  \"question_paper_uuid\": \"{{question_paper_uuid}}\",\n  \"subid\": \"{{subid}}\",\n  \"roll_no\": \"{{roll_no}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}/mapper/vlm-analyze",
+          "host": ["{{base_url}}"],
+          "path": ["mapper", "vlm-analyze"]
+        },
+        "description": "Run only the VLM Analyzer Agent.\n\nWhat it does:\n- Fetches VLM (Vision Language Model) processed page data\n- Builds a page-level lookup of diagrams, equations, and tables\n- Enriches the QA mapping with visual element references\n\nFields:\n- sid (required): Session UUID\n- question_paper_uuid (required): Question paper UUID\n- subid (required): Subject UUID\n- roll_no (required): Student roll number"
+      },
+      "response": [
+        {
+          "name": "Success Response",
+          "status": "OK",
+          "code": 200,
+          "header": [{ "key": "Content-Type", "value": "application/json" }],
+          "body": "{\n  \"success\": true,\n  \"sid\": \"your-session-uuid\",\n  \"roll_no\": \"student-roll\",\n  \"vlm_page_lookup\": {\n    \"1\": { \"has_diagram\": true, \"elements\": [...] },\n    \"2\": { \"has_diagram\": false, \"elements\": [] }\n  }\n}"
+        }
+      ]
+    },
+    {
+      "name": "Question Analyze (Classify Question Types)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"question_paper_uuid\": \"{{question_paper_uuid}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}/mapper/question-analyze",
+          "host": ["{{base_url}}"],
+          "path": ["mapper", "question-analyze"]
+        },
+        "description": "Analyze and classify question types for a given question paper.\n\nClassifies each question as:\n- MCQ (multiple choice)\n- Calculation / numerical\n- Diagram / visual\n- Descriptive / essay\n- etc.\n\nReturns search hints per question type to help the QA mapping agent.\n\nFields:\n- question_paper_uuid (required): UUID of the question paper (no other fields needed)"
+      },
+      "response": [
+        {
+          "name": "Success Response",
+          "status": "OK",
+          "code": 200,
+          "header": [{ "key": "Content-Type", "value": "application/json" }],
+          "body": "{\n  \"success\": true,\n  \"question_paper_uuid\": \"your-qp-uuid\",\n  \"total_questions\": 10,\n  \"questions\": [\n    {\n      \"question_number\": 1,\n      \"type\": \"mcq\",\n      \"search_hint\": \"multiple choice options A B C D\"\n    },\n    {\n      \"question_number\": 2,\n      \"type\": \"diagram\",\n      \"search_hint\": \"diagram draw label\"\n    }\n  ]\n}"
+        }
+      ]
+    },
+    {
+      "name": "Debug Mapping (Diagnose Failures)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"sid\": \"{{sid}}\",\n  \"question_paper_uuid\": \"{{question_paper_uuid}}\",\n  \"subid\": \"{{subid}}\",\n  \"roll_no\": \"{{roll_no}}\",\n  \"question_numbers\": [1, 2, 3],\n  \"dry_run\": true\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}/mapper/debug",
+          "host": ["{{base_url}}"],
+          "path": ["mapper", "debug"]
+        },
+        "description": "Debug endpoint — diagnose why specific questions fail to map correctly.\n\nFields:\n- sid (required): Session UUID\n- question_paper_uuid (required): Question paper UUID\n- subid (required): Subject UUID\n- roll_no (required): Student roll number\n- question_numbers (optional): Array of question numbers to debug. Omit to debug ALL questions\n- dry_run (optional, default false): If true, skips LLM calls — useful for fast structural debugging\n- diagram_detection_json (optional): Pre-fetched diagram detection data to inject\n\nTip: Start with dry_run=true to check data flow without spending API tokens."
+      },
+      "response": [
+        {
+          "name": "Success Response",
+          "status": "OK",
+          "code": 200,
+          "header": [{ "key": "Content-Type", "value": "application/json" }],
+          "body": "{\n  \"success\": true,\n  \"report\": {\n    \"question_3\": {\n      \"status\": \"failed\",\n      \"reason\": \"low similarity score\",\n      \"top_candidates\": [...],\n      \"similarity_scores\": [0.42, 0.38, 0.31]\n    }\n  }\n}"
+        }
+      ]
+    }
+  ]
+}

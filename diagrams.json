@@ -1,0 +1,83 @@
+{
+    "diagrams": [
+        {
+            "bbox": {
+                "height": 813,
+                "width": 1262,
+                "x1": 297,
+                "x2": 1559,
+                "y1": 120,
+                "y2": 933
+            },
+            "class_id": 0,
+            "confidence": 0.8839,
+            "description": "The diagram illustrates the male reproductive and excretory system of a bird. It shows the kidneys and testes connected to the cloaca via the urinary ducts. The cloaca is labeled along with its aperture, indicating the shared opening for excretory and reproductive functions.",
+            "diagram_index": 1,
+            "page": "page_0002",
+            "s3_key": "5aab0348-158b-4a8c-9a60-26d7280b8805/assessments/3ed0c73f-b95e-4b6b-8916-d7132ddc7941/Submissions/7ac3351c-85f1-4b5c-8237-3e08b6a1b687/Diagrams/2500082/page_0002_diagram_1.jpeg",
+            "source_s3_key": "5aab0348-158b-4a8c-9a60-26d7280b8805/assessments/3ed0c73f-b95e-4b6b-8916-d7132ddc7941/Submissions/7ac3351c-85f1-4b5c-8237-3e08b6a1b687/Images/page_0002.jpeg",
+            "url": "https://transgrade-answersheet-images.s3.ap-south-1.amazonaws.com/5aab0348-158b-4a8c-9a60-26d7280b8805/assessments/3ed0c73f-b95e-4b6b-8916-d7132ddc7941/Submissions/7ac3351c-85f1-4b5c-8237-3e08b6a1b687/Diagrams/2500082/page_0002_diagram_1.jpeg"
+        },
+        {
+            "bbox": {
+                "height": 939,
+                "width": 1174,
+                "x1": 322,
+                "x2": 1496,
+                "y1": 462,
+                "y2": 1401
+            },
+            "class_id": 0,
+            "confidence": 0.8937,
+            "description": "The diagram illustrates the structure of a neuron, a fundamental unit of the nervous system. It labels key components such as dendrites, nucleus, axon, myelin sheath, Schwann cell, node of Ranvier, and nerve endings. These parts work together to transmit nerve impulses throughout the body.",
+            "diagram_index": 1,
+            "page": "page_0003",
+            "s3_key": "5aab0348-158b-4a8c-9a60-26d7280b8805/assessments/3ed0c73f-b95e-4b6b-8916-d7132ddc7941/Submissions/7ac3351c-85f1-4b5c-8237-3e08b6a1b687/Diagrams/2500082/page_0003_diagram_1.jpeg",
+            "source_s3_key": "5aab0348-158b-4a8c-9a60-26d7280b8805/assessments/3ed0c73f-b95e-4b6b-8916-d7132ddc7941/Submissions/7ac3351c-85f1-4b5c-8237-3e08b6a1b687/Images/page_0003.jpeg",
+            "url": "https://transgrade-answersheet-images.s3.ap-south-1.amazonaws.com/5aab0348-158b-4a8c-9a60-26d7280b8805/assessments/3ed0c73f-b95e-4b6b-8916-d7132ddc7941/Submissions/7ac3351c-85f1-4b5c-8237-3e08b6a1b687/Diagrams/2500082/page_0003_diagram_1.jpeg"
+        },
+        {
+            "bbox": {
+                "height": 818,
+                "width": 1304,
+                "x1": 228,
+                "x2": 1532,
+                "y1": 102,
+                "y2": 920
+            },
+            "class_id": 0,
+            "confidence": 0.8839,
+            "description": "The diagram is a labeled illustration of the human heart, highlighting its anatomy and key structures. It includes labels for various parts such as the atria, ventricles, valves, and major blood vessels like the aorta and pulmonary veins. This depiction is likely used to explain the flow of blood through the heart and its internal functionality.",
+            "diagram_index": 1,
+            "page": "page_0004",
+            "s3_key": "5aab0348-158b-4a8c-9a60-26d7280b8805/assessments/3ed0c73f-b95e-4b6b-8916-d7132ddc7941/Submissions/7ac3351c-85f1-4b5c-8237-3e08b6a1b687/Diagrams/2500082/page_0004_diagram_1.jpeg",
+            "source_s3_key": "5aab0348-158b-4a8c-9a60-26d7280b8805/assessments/3ed0c73f-b95e-4b6b-8916-d7132ddc7941/Submissions/7ac3351c-85f1-4b5c-8237-3e08b6a1b687/Images/page_0004.jpeg",
+            "url": "https://transgrade-answersheet-images.s3.ap-south-1.amazonaws.com/5aab0348-158b-4a8c-9a60-26d7280b8805/assessments/3ed0c73f-b95e-4b6b-8916-d7132ddc7941/Submissions/7ac3351c-85f1-4b5c-8237-3e08b6a1b687/Diagrams/2500082/page_0004_diagram_1.jpeg"
+        },
+        {
+            "bbox": {
+                "height": 299,
+                "width": 1152,
+                "x1": 283,
+                "x2": 1435,
+                "y1": 1400,
+                "y2": 1699
+            },
+            "class_id": 0,
+            "confidence": 0.4597,
+            "description": "The diagram appears to show two straight lines intersecting at a point. The lines form an \"X\" shape, suggesting the intersection is a central element of the diagram.",
+            "diagram_index": 1,
+            "page": "page_0006",
+            "s3_key": "5aab0348-158b-4a8c-9a60-26d7280b8805/assessments/3ed0c73f-b95e-4b6b-8916-d7132ddc7941/Submissions/7ac3351c-85f1-4b5c-8237-3e08b6a1b687/Diagrams/2500082/page_0006_diagram_1.jpeg",
+            "source_s3_key": "5aab0348-158b-4a8c-9a60-26d7280b8805/assessments/3ed0c73f-b95e-4b6b-8916-d7132ddc7941/Submissions/7ac3351c-85f1-4b5c-8237-3e08b6a1b687/Images/page_0006.jpeg",
+            "url": "https://transgrade-answersheet-images.s3.ap-south-1.amazonaws.com/5aab0348-158b-4a8c-9a60-26d7280b8805/assessments/3ed0c73f-b95e-4b6b-8916-d7132ddc7941/Submissions/7ac3351c-85f1-4b5c-8237-3e08b6a1b687/Diagrams/2500082/page_0006_diagram_1.jpeg"
+        }
+    ],
+    "roll_no": "2500082",
+    "sid": "5aab0348-158b-4a8c-9a60-26d7280b8805",
+    "subid": "7ac3351c-85f1-4b5c-8237-3e08b6a1b687",
+    "success": true,
+    "total_diagrams_detected": 4,
+    "total_pages_processed": 6,
+    "uuid": "3ed0c73f-b95e-4b6b-8916-d7132ddc7941"
+}
